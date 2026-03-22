@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ARTICLE CREATOR PRO | Powered by BayramlI Company</title>
+    <style>
+        /* --- CORE VARIABLES --- */
+        :root {
+            --bg-dark: #010103;
+            --primary: #00f2ff; /* Neon Cyan */
+            --primary-dim: rgba(0, 242, 255, 0.1);
+            --secondary: #00ff88; /* Neon Green */
+            --text-main: #ffffff;
+            --text-muted: #888899;
+            --card-bg: rgba(5, 5, 10, 0.65);
+            --border: rgba(255, 255, 255, 0.08);
+            --glass: blur(15px) saturate(160%);
+        }
+
+        /* --- BASIC RESET --- */
+        * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden; /* Prevent body scroll */
+            position: relative;
+        }
+
+        /* --- АНИМИРОВАННЫЙ ФОН: ЦИФРОВАЯ МАТРИЦА (matrix rain) --- */
+        #matrixCanvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            opacity: 0.15; /* Легкая прозрачность, чтобы не мешало контенту */
+        }
+
+        /* --- MAIN LAYOUT --- */
+        .page-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Эффект появления карты */
+        .app-card {
+            background: var(--card-bg);
+            backdrop-filter: var(--glass);
+            -webkit-backdrop-filter: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            padding: 50px 35px;
+            text-align: center;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.7), inset 0 0 15px rgba(255,255,255,0.02);
+            position: relative;
+            overflow: hidden;
+            animation: cardAppear 0.8s ease-out forwards;
+            opacity: 0;
+            transform: translateY(30px) scale(0.96);
+        }
+
+        @keyframes cardAppear {
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Угловые неоновые элементы декора */
+        .app-card::before, .app-card::after {
+            content: '';
+            position: absolute;
+            width: 50px; height: 50px;
+            border: 2px solid transparent;
+            z-index: 1;
+        }
+        .app-card::before {
+            top: 15px; left: 15px;
+            border-top-color: var(--primary);
+            border-left-color: var(--primary);
+            border-radius: 12px 0 0 0;
+            filter: drop-shadow(0 0 4px var(--primary));
+        }
+        .app-card::after {
+            bottom: 15px; right: 15px;
+            border-bottom-color: var(--primary);
+            border-right-color: var(--primary);
+            border-radius: 0 0 12px 0;
+            filter: drop-shadow(0 0 4px var(--primary));
+        }
+
+        /* --- TYPOGRAPHY --- */
+        .brand-header {
+            margin-bottom: 35px;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 0;
+            background: linear-gradient(135deg, #fff 0%, #aaa 50%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 8px rgba(0, 242, 255, 0.2));
+        }
+
+        .subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .step-info {
+            font-size: 0.95rem;
+            color: #ccc;
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
+
+        /* --- CAPTCHA & INPUTS --- */
+        .captcha-container {
+            position: relative;
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+
+        #captchaCanvas {
+            background: rgba(0,0,0,0.85);
+            border-radius: 18px;
+            border: 1px solid #111;
+            cursor: pointer;
+            width: 100%;
+            max-width: 250px;
+            height: auto;
+            transition: 0.3s;
+        }
+
+        #captchaCanvas:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 12px var(--primary-dim);
+        }
+
+        .refresh-hint {
+            font-size: 0.75rem;
+            color: #555;
+            margin-top: -8px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 18px 25px;
+            background: rgba(0, 0, 0, 0.65);
+            border: 2px solid #151525;
+            border-radius: 18px;
+            color: #fff;
+            font-size: 1.15rem;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 1px;
+            transition: 0.3s ease;
+            margin-bottom: 25px;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary-dim), inset 0 0 8px rgba(0, 242, 255, 0.1);
+            background: rgba(0, 0, 0, 0.85);
+        }
+
+        input::placeholder {
+            color: #333;
+            font-weight: 400;
+            letter-spacing: 0;
+        }
+
+        /* --- BUTTONS WITH NEON EFFECTS --- */
+        .btn-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 18px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Кнопка проверки (Циан) */
+        .btn-verify {
+            background: linear-gradient(135deg, var(--primary) 0%, #0072ff 100%);
+            color: #000;
+            box-shadow: 0 4px 12px rgba(0, 242, 255, 0.35);
+        }
+
+        .btn-verify:hover {
+            box-shadow: 0 8px 25px rgba(0, 242, 255, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* Кнопка запуска (Зеленая) */
+        .btn-launch {
+            background: linear-gradient(135deg, var(--secondary) 0%, #00b36c 100%);
+            color: #000;
+            display: none; /* Hidden */
+            box-shadow: 0 4px 12px rgba(0, 255, 136, 0.35);
+            animation: pulseGreen 1.8s infinite;
+        }
+
+        .btn-launch:hover {
+            box-shadow: 0 8px 25px rgba(0, 255, 136, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        @keyframes pulseGreen {
+            0% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.5); }
+            70% { box-shadow: 0 0 0 15px rgba(0, 255, 136, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 255, 136, 0); }
+        }
+
+        /* --- FOOTER: POWERED BY BAYRAMLI --- */
+        .powered-by {
+            margin-top: 50px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            opacity: 0;
+            animation: footerFadeIn 1s ease-out 0.6s forwards;
+        }
+
+        @keyframes footerFadeIn { to { opacity: 1; } }
+
+        .line {
+            height: 1px;
+            flex-grow: 1;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+        }
+
+        .powered-text {
+            font-size: 0.7rem;
+            color: #333;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            font-weight: 300;
+            transition: 0.3s;
+        }
+
+        .powered-text b {
+            color: #555;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+        
+        .powered-by:hover .powered-text {
+            color: #555;
+        }
+        .powered-by:hover .powered-text b {
+            color: var(--primary);
+            text-shadow: 0 0 8px var(--primary);
+        }
+
+        /* --- MOBILE RESPONSIVENESS --- */
+        @media (max-width: 480px) {
+            .app-card { padding: 40px 25px; border-radius: 25px; }
+            h1 { font-size: 1.5rem; }
+            input[type="text"] { padding: 15px; font-size: 1rem; }
+            .btn { padding: 16px; font-size: 0.9rem; }
+            .powered-text { font-size: 0.65rem; letter-spacing: 2px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrixCanvas"></canvas>
+
+    <div class="page-wrapper">
+        <div class="app-card">
+            <div class="brand-header">
+                <h1>Article Creator</h1>
+                <span class="subtitle">PREMIUM AI MODULE</span>
+            </div>
+
+            <div id="checkStage">
+                <p class="step-info">Для доступа подтвердите личность:</p>
+                
+                <div class="captcha-container">
+                    <canvas id="captchaCanvas" width="260" height="100" onclick="generateCaptcha()"></canvas>
+                </div>
+                <p class="refresh-hint">(нажмите на код для обновления)</p>
+
+                <input type="text" id="captchaInput" placeholder="Введите символы..." autocomplete="off" autocapitalize="off">
+                
+                <div class="btn-wrapper">
+                    <button class="btn btn-verify" id="verifyBtn" onclick="verifyCode()">Активировать модуль</button>
+                    <button class="btn btn-launch" id="launchBtn" onclick="runBot()">Открыть Gemini Bot</button>
+                </div>
+            </div>
+
+            <div id="successStage" style="display:none; margin-top:30px;">
+                <p style="color:var(--secondary); font-weight:900; font-size:1.1rem; text-transform:uppercase; letter-spacing:1px;">✓ Модуль активирован</p>
+                <p class="step-info">Бот запущен в безопасном всплывающем окне.</p>
+            </div>
+        </div>
+
+        <div class="powered-by">
+            <div class="line"></div>
+            <div class="powered-text">Powered by <b>BayramlI Company</b></div>
+            <div class="line"></div>
+        </div>
+    </div>
+
+    <script>
+        // Твоя ссылка на бота (НЕ В ИФРЕЙМЕ)
+        const BOT_LINK = "https://gemini.google.com/gem/1Q2iGKqVQBdWo4WydoRcAX4ECoytukSxj?usp=sharing";
+        let targetCaptcha = "";
+
+        /* --- СКРИПТ АНИМАЦИИ МАТРИЦЫ НА ФОНЕ --- */
+        function initMatrix() {
+            const canvas = document.getElementById('matrixCanvas');
+            const ctx = canvas.getContext('2d');
+
+            canvas.height = window.innerHeight;
+            canvas.width = window.innerWidth;
+
+            // Набор символов
+            const charStr = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890@#$%^&*()";
+            const chars = charStr.split('');
+
+            const fontSize = 14;
+            const columns = canvas.width / fontSize;
+            
+            // Массив падения капель
+            const drops = [];
+            for (let i = 0; i < columns; i++) {
+                drops[i] = 1;
+            }
+
+            // Функция отрисовки
+            function draw() {
+                // Легкая заливка черным с прозрачностью, чтобы создать эффект шлейфа
+                ctx.fillStyle = "rgba(1, 1, 3, 0.05)";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Задаем цвет символов (неоново-голубой)
+                ctx.fillStyle = "#00f2ff";
+                ctx.font = fontSize + "px 'Courier New', monospace";
+
+                // Рисуем символы
+                for (let i = 0; i < drops.length; i++) {
+                    const text = chars[Math.floor(Math.random() * chars.length)];
+                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                    // Если капля достигла низа, возвращаем её наверх с рандомной задержкой
+                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    
+                    drops[i]++;
+                }
+            }
+
+            // Запускаем цикл (медленная скорость, 30fps)
+            setInterval(draw, 50);
+
+            // Адаптируем при изменении размера окна
+            window.addEventListener('resize', () => {
+                canvas.height = window.innerHeight;
+                canvas.width = window.innerWidth;
+                const newColumns = canvas.width / fontSize;
+                while(drops.length < newColumns) drops.push(1);
+            });
+        }
+
+        // Генерация защищенной некопируемой капчи
+        function generateCaptcha() {
+            const canvas = document.getElementById('captchaCanvas');
+            const ctx = canvas.getContext('2d');
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+            targetCaptcha = "";
+
+            // Фон (полностью черный)
+            ctx.fillStyle = "#000000";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Визуальный шум (линии)
+            for (let i = 0; i < 15; i++) {
+                ctx.strokeStyle = `rgba(0, 242, 255, ${Math.random() * 0.15})`;
+                ctx.beginPath();
+                ctx.moveTo(Math.random() * canvas.width, Math.random() * canvas.height);
+                ctx.lineTo(Math.random() * canvas.width, Math.random() * canvas.height);
+                ctx.stroke();
+            }
+
+            // Текст капчи
+            ctx.font = "bold 38px 'Courier New', monospace";
+            for (let i = 0; i < 5; i++) {
+                const char = chars.charAt(Math.floor(Math.random() * chars.length));
+                targetCaptcha += char;
+                
+                ctx.save();
+                // Смещение и наклон каждой буквы
+                ctx.translate(50 * i + 35, 60 + (Math.random() - 0.5) * 20);
+                ctx.rotate((Math.random() - 0.5) * 0.5);
+                
+                // Цвет: циан или зеленый
+                ctx.fillStyle = (i % 2 === 0) ? "#00f2ff" : "#00ff88";
+                ctx.fillText(char, 0, 0);
+                ctx.restore();
+            }
+        }
+
+        // Проверка ввода
+        function verifyCode() {
+            const input = document.getElementById('captchaInput').value;
+            if (input === targetCaptcha) {
+                // Успех
+                document.getElementById('captchaCanvas').parentNode.style.display = "none";
+                document.getElementById('captchaInput').style.display = "none";
+                document.getElementById('verifyBtn').style.display = "none";
+                document.getElementById('checkStage').querySelector('.step-info').style.display = "none";
+                document.getElementById('checkStage').querySelector('.refresh-hint').style.display = "none";
+
+                document.getElementById('launchBtn').style.display = "block";
+                document.getElementById('successStage').style.display = "block";
+            } else {
+                alert("ОШИБКА АКТИВАЦИИ. КОД НЕВЕРНЫЙ.");
+                generateCaptcha(); // Обновляем
+                document.getElementById('captchaInput').value = "";
+            }
+        }
+
+        // Открытие бота в безопасном всплывающем окне (Pop-up)
+        function runBot() {
+            // Размеры окна
+            const width = 1200;
+            const height = 900;
+            // Центрирование
+            const left = (window.screen.width / 2) - (width / 2);
+            const top = (window.screen.height / 2) - (height / 2);
+
+            // Открываем Gemini (не блокируется браузером, если вызвано кликом)
+            window.open(
+                BOT_LINK, 
+                'BayramlI_AI_Bot', 
+                `width=${width},height=${height},top=${top},left=${left},menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes`
+            );
+        }
+
+        // Запуск при старте
+        window.onload = function() {
+            initMatrix(); // Фон
+            generateCaptcha(); // Капча
+        };
+    </script>
+</body>
+</html>
